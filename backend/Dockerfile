@@ -1,39 +1,57 @@
+# syntax=docker/dockerfile:1
 FROM python:3.11-slim-bookworm
 
 WORKDIR /app
 
-# وابستگی‌های سیستمی: کتابخانه‌های OpenCV، سرور Redis (فقط برای حالت تک‌کانتینری)
+# تغییر سرور دبیان به سرور آینه علی‌بابا برای جلوگیری از تایم‌اوت
+RUN sed -i 's|http://deb.debian.org|http://mirrors.aliyun.com|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || \
+    sed -i 's|http://deb.debian.org|http://mirrors.aliyun.com|g' /etc/apt/sources.list
+
+# وابستگی‌های سیستمی: کتابخانه‌های OpenCV و سرور Redis
 RUN apt-get update && apt-get install -y --no-install-recommends \
     libgl1 \
     libglib2.0-0 \
     redis-server \
     && rm -rf /var/lib/apt/lists/*
 
-# آینه‌ی PyPI قابل تغییر است؛ برای PyPI رسمی:
-#   docker compose build --build-arg PIP_INDEX_URL=https://pypi.org/simple
-ARG PIP_INDEX_URL=https://mirrors.aliyun.com/pypi/simple/
-ARG PIP_TRUSTED_HOST=mirrors.aliyun.com
+# آینه‌های قابل تغییر
+ARG PIP_INDEX_URL=https://pypi.tuna.tsinghua.edu.cn/simple
+ARG PIP_TRUSTED_HOST=pypi.tuna.tsinghua.edu.cn
 
 COPY requirements.txt .
 
-# ۱. نسخه‌ی سبک PyTorch (CPU) از سرور رسمی
-RUN pip install --no-cache-dir torch==2.4.0 torchvision==0.19.0 \
-    --index-url https://download.pytorch.org/whl/cpu --trusted-host download.pytorch.org
+# نصب ابزار uv
+RUN pip install --no-cache-dir uv
 
-# ۲. بقیه‌ی پکیج‌ها، با تلاش مجدد در صورت قطعی اینترنت
-RUN pip install --no-cache-dir --retries 10 --timeout 120 \
-    -i "$PIP_INDEX_URL" --trusted-host "$PIP_TRUSTED_HOST" -r requirements.txt
+# تنظیم تایم‌اوت در uv
+ENV UV_HTTP_TIMEOUT=120 \
+    UV_HTTP_RETRIES=10 \
+    UV_INSECURE_HOST=download.pytorch.org,${PIP_TRUSTED_HOST}
 
-# کاربر غیر root
+# ۱. نصب نسخه سبک PyTorch (CPU) با کش دائمی
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system \
+    torch==2.4.0 torchvision==0.19.0 \
+    --index-url https://download.pytorch.org/whl/cpu
+
+# ۲. نصب بقیه پکیج‌ها با کش دائمی
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system \
+    -i "${PIP_INDEX_URL}" \
+    --trusted-host "${PIP_TRUSTED_HOST}" \
+    -r requirements.txt
+
+# ساخت کاربر غیر root و پوشه‌های داده
 RUN useradd --uid 1000 --create-home app \
     && mkdir -p /data/uploads /data/outputs /data/weights \
     && chown -R app:app /data /app
 
-# وزن مدل‌ها در volume می‌مانند و با هر build دوباره دانلود نمی‌شوند
+# مسیر ذخیره وزن مدل‌ها
 ENV U2NET_HOME=/data/weights/u2net \
     TORCH_HOME=/data/weights/torch \
     PYTHONUNBUFFERED=1
 
+# کپی کردن کدهای پروژه در آخرین مرحله (برای استفاده بهتر از کش)
 COPY --chown=app:app . .
 RUN chmod +x start.sh
 
