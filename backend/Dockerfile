@@ -23,10 +23,11 @@ COPY requirements.txt .
 # نصب ابزار uv
 RUN pip install --no-cache-dir uv
 
-# تنظیم تایم‌اوت در uv
+# تنظیم تایم‌اوت و رفتار uv
 ENV UV_HTTP_TIMEOUT=30 \
     UV_HTTP_RETRIES=3 \
     UV_CONCURRENT_DOWNLOADS=4 \
+    UV_LINK_MODE=copy \
     UV_INSECURE_HOST=download.pytorch.org,${PIP_TRUSTED_HOST}
 
 # ۱. نصب نسخه سبک PyTorch (CPU) با کش دائمی
@@ -35,12 +36,26 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     torch==2.4.0 torchvision==0.19.0 \
     --index-url https://download.pytorch.org/whl/cpu
 
-# ۲. نصب بقیه پکیج‌ها با کش دائمی
+# ۲. جدا کردن موقت خط pyiqa از requirements تا نصب کلی، torch را ارتقا ندهد
+RUN grep -iv '^pyiqa' requirements.txt > /tmp/requirements-no-pyiqa.txt || true
+
+# ۳. نصب بقیه پکیج‌ها (بدون pyiqa)
 RUN --mount=type=cache,target=/root/.cache/uv \
     uv pip install --system \
     -i "${PIP_INDEX_URL}" \
     --trusted-host "${PIP_TRUSTED_HOST}" \
-    -r requirements.txt
+    -r /tmp/requirements-no-pyiqa.txt
+
+# ۴. نصب pyiqa و timm به صورت جداگانه و بدون وابستگی سنگین (بدون جایگزینی torch CPU)
+RUN --mount=type=cache,target=/root/.cache/uv \
+    uv pip install --system --no-deps \
+    -i "${PIP_INDEX_URL}" \
+    --trusted-host "${PIP_TRUSTED_HOST}" \
+    pyiqa==0.1.13 timm && \
+    uv pip install --system \
+    -i "${PIP_INDEX_URL}" \
+    --trusted-host "${PIP_TRUSTED_HOST}" \
+    scipy pyyaml tqdm requests einops huggingface_hub safetensors
 
 # ساخت کاربر غیر root و پوشه‌های داده
 RUN useradd --uid 1000 --create-home app \
