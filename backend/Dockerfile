@@ -24,8 +24,9 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir uv
 
 # تنظیم تایم‌اوت در uv
-ENV UV_HTTP_TIMEOUT=120 \
-    UV_HTTP_RETRIES=10 \
+ENV UV_HTTP_TIMEOUT=30 \
+    UV_HTTP_RETRIES=3 \
+    UV_CONCURRENT_DOWNLOADS=4 \
     UV_INSECURE_HOST=download.pytorch.org,${PIP_TRUSTED_HOST}
 
 # ۱. نصب نسخه سبک PyTorch (CPU) با کش دائمی
