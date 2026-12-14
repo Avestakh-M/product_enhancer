@@ -1,0 +1,13 @@
+# وابستگی‌های سبک برای تست‌ها (بدون torch و rembg)
+fastapi==0.115.0
+python-multipart==0.0.9
+pydantic==2.9.2
+pydantic-settings==2.5.2
+celery==5.4.0
+redis==5.0.8
+opencv-python-headless==4.10.0.84
+numpy==1.26.4
+Pillow==10.4.0
+httpx>=0.27
+fakeredis>=2.23
+pytest>=8

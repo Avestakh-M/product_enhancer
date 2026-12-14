@@ -1,0 +1,14 @@
+# Python
+__pycache__/
+*.pyc
+.env
+
+# Data (عکس‌های آپلود شده را آپلود نکن)
+data/
+
+# Node.js (برای فرانت‌اند در آینده)
+node_modules/
+dist/
+
+# VS Code
+.vscode/

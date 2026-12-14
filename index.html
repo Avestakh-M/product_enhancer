@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Product Enhancer | استودیوی خودکار عکس محصول</title>
+<meta name="description" content="Product Enhancer: تبدیل عکس‌های معمولی محصول به تصویر استاندارد با زمینه‌ی سفید: حذف پس‌زمینه با U²-Net، اصلاح نور و رنگ و سنجش کیفیت خودکار.">
+<meta name="theme-color" content="#eef1f4">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4bff'/%3E%3Crect x='20' y='14' width='24' height='38' rx='7' fill='%23fff'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#eef1f4; --card:#fff; --ink:#0f1a20; --muted:#55636e; --line:#d3dae0;
+  --accent:#1f4bff; --accent-ink:#fff; --code:#0f1a20; --code-ink:#e6edf3;
+  --font:'Vazirmatn',Tahoma,system-ui,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){
+  :root{--paper:#0e151a; --card:#16212a; --ink:#eaf0f5; --muted:#9aa9b5; --line:#263642;
+    --accent:#6f8cff; --accent-ink:#0b1220; --code:#070c10; --code-ink:#dbe5ee}
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:24px}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:300;line-height:1.9;font-size:17px}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
+.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;text-decoration:none;direction:ltr}
+.brand i{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
+.brand i b{width:12px;height:20px;border-radius:4px;background:var(--accent-ink);display:block}
+nav.links{display:flex;gap:26px;font-size:15px;font-weight:500}
+nav.links a{text-decoration:none;color:var(--muted)}
+nav.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font:500 16px/1.4 var(--font);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);transition:background .15s,color .15s}
+.btn:hover{background:var(--ink);color:var(--paper)}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.main:hover{filter:brightness(1.1);background:var(--accent);color:var(--accent-ink)}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:56px 0 88px}
+h1{font-weight:800;font-size:clamp(38px,5.4vw,66px);line-height:1.3;margin:0 0 22px;letter-spacing:-.01em}
+.lead{max-width:30em;color:var(--muted);font-size:18px;margin:0 0 30px}
+.actions{display:flex;flex-wrap:wrap;gap:12px}
+.fine{margin:22px 0 0;font-size:14px;color:var(--muted)}
+
+/* before / after */
+.ba{position:relative;direction:ltr;aspect-ratio:5/6;max-height:600px;width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#222;--p:50%;box-shadow:0 24px 60px -30px rgba(15,26,32,.45);touch-action:pan-y}
+.ba svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ba .after{clip-path:inset(0 0 0 var(--p))}
+.ba .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);transform:translateX(-1px);pointer-events:none}
+.ba .knob{position:absolute;top:50%;left:var(--p);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#0f1a20;display:grid;place-items:center;font:700 15px var(--font);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;letter-spacing:2px}
+.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
+.ba:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
+.chip{position:absolute;top:14px;padding:3px 12px;border-radius:99px;font:500 13px/1.7 var(--font);pointer-events:none}
+.chip.b{left:14px;background:rgba(0,0,0,.6);color:#fff}
+.chip.a{right:14px;background:#fff;color:#0f1a20}
+
+/* sections */
+section{padding:72px 0;border-top:1px solid var(--line)}
+h2{font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.5;margin:0 0 10px}
+.sub{color:var(--muted);max-width:36em;margin:0 0 36px}
+ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
+ol.steps li{padding:24px 20px;border-inline-start:1px solid var(--line);counter-increment:s;font-size:15px}
+ol.steps li:first-child{border-inline-start:0}
+ol.steps li:before{content:counter(s,persian);display:block;font-weight:800;font-size:30px;line-height:1.2;color:var(--accent);margin-bottom:8px}
+ol.steps h3{margin:0 0 6px;font-size:17px;font-weight:800}
+ol.steps p{margin:0;color:var(--muted)}
+ol.steps{counter-reset:s}
+
+.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
+table{width:100%;border-collapse:collapse;font-size:16px}
+th,td{padding:14px 20px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:800;font-size:14px;color:var(--muted);background:transparent}
+tr:last-child td{border-bottom:0}
+td.ltr,th.ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+pre{direction:ltr;text-align:left;margin:0 0 18px;padding:20px 22px;border-radius:14px;background:var(--code);color:var(--code-ink);font:14px/1.9 var(--mono);overflow-x:auto}
+.two p{margin:0 0 12px;color:var(--muted)}
+.stack{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none;direction:ltr;justify-content:flex-end}
+.stack li{padding:6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font:500 14px/1.8 var(--font)}
+footer{border-top:1px solid var(--line);padding:30px 0 44px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;gap:36px;padding-top:28px}
+  ol.steps{grid-template-columns:1fr 1fr}
+  ol.steps li{border-inline-start:0;border-top:1px solid var(--line)}
+  .two{grid-template-columns:1fr}
+  nav.links{display:none}
+}
+@media (max-width:520px){ol.steps{grid-template-columns:1fr} body{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="#top"><i><b></b></i>Product Enhancer</a>
+    <nav class="links" aria-label="بخش‌ها">
+      <a href="#pipeline">روند پردازش</a><a href="#diagnose">تشخیص مشکل</a><a href="#run">اجرا</a>
+    </nav>
+    <a class="btn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer">مشاهده در GitHub</a>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>عکس هر محصول، آماده‌ی ویترین</h1>
+        <p class="lead">تصویر را آپلود کنید. سامانه نور و رنگ را اصلاح می‌کند، پس‌زمینه را حذف می‌کند و خروجی را با زمینه‌ی سفید استاندارد تحویل می‌دهد.</p>
+        <div class="actions">
+          <a class="btn main" href="#run">اجرای پروژه</a>
+          <a class="btn" href="#pipeline">روند کار را ببینید</a>
+        </div>
+        <p class="fine">پردازش در پس‌زمینه انجام می‌شود و صفحه در حین کار قفل نمی‌شود.</p>
+      </div>
+
+      <div class="ba" id="ba" role="group" aria-label="مقایسه‌ی تصویر قبل و بعد">
+        <svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c705d"/><stop offset="1" stop-color="#4a4236"/></linearGradient>
+            <linearGradient id="glass0" x1="0" x2="1"><stop offset="0" stop-color="#6e4a2c"/><stop offset=".3" stop-color="#b98b5c"/><stop offset=".75" stop-color="#7d5334"/><stop offset="1" stop-color="#4f321e"/></linearGradient>
+            <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+          </defs>
+          <rect width="400" height="480" fill="url(#wall)"/>
+          <rect y="372" width="400" height="108" fill="#3a2e22"/>
+          <path d="M0 395 H400 M0 430 H400" stroke="#2b2118" stroke-width="2"/>
+          <rect x="298" y="318" width="58" height="54" rx="6" fill="#8e3b36"/><path d="M356 332 q22 4 0 28" fill="none" stroke="#8e3b36" stroke-width="7"/>
+          <path d="M30 372 q60 40 120 6 t110 14" fill="none" stroke="#1b1b1b" stroke-width="5"/>
+          <rect x="34" y="96" width="74" height="96" fill="#5b5446" opacity=".7"/>
+          <g transform="rotate(-6 200 290)">
+            <ellipse cx="206" cy="388" rx="70" ry="12" fill="#000" opacity=".55"/>
+            <rect x="162" y="190" width="84" height="196" rx="20" fill="url(#glass0)"/>
+            <rect x="188" y="162" width="32" height="34" rx="6" fill="#8b98a6"/>
+            <rect x="170" y="262" width="68" height="54" fill="#d9ccb4"/><text x="204" y="294" font-size="11" font-weight="800" text-anchor="middle" fill="#5a4634" font-family="Tahoma,sans-serif" letter-spacing="1.5">ATELIER</text>
+          </g>
+          <rect width="400" height="480" fill="#b38a2a" opacity=".22"/>
+          <rect width="400" height="480" fill="url(#vig)"/>
+        </svg>
+        <svg class="after" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="glass1" x1="0" x2="1"><stop offset="0" stop-color="#a8683a"/><stop offset=".3" stop-color="#f2c590"/><stop offset=".75" stop-color="#c8905c"/><stop offset="1" stop-color="#8d5a34"/></linearGradient>
+            <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a6b7a" stop-opacity=".45"/><stop offset="1" stop-color="#5a6b7a" stop-opacity="0"/></radialGradient>
+          </defs>
+          <rect width="400" height="480" fill="#fff"/>
+          <ellipse cx="204" cy="388" rx="92" ry="15" fill="url(#sh)"/>
+          <g transform="rotate(-6 200 290)">
+            <rect x="162" y="190" width="84" height="196" rx="20" fill="url(#glass1)"/>
+            <rect x="188" y="162" width="32" height="34" rx="6" fill="#c9d4de"/>
+            <rect x="170" y="262" width="68" height="54" fill="#fbf4e6"/><text x="204" y="294" font-size="11" font-weight="800" text-anchor="middle" fill="#5a4634" font-family="Tahoma,sans-serif" letter-spacing="1.5">ATELIER</text>
+          </g>
+        </svg>
+        <span class="chip b">قبل</span><span class="chip a">بعد</span>
+        <div class="bar"></div><div class="knob" aria-hidden="true">&lsaquo;&rsaquo;</div>
+        <input type="range" min="0" max="100" value="50" aria-label="جابه‌جایی خط مقایسه">
+      </div>
+    </div>
+  </main>
+
+  <section id="pipeline">
+    <h2>از عکس خام تا خروجی تأییدشده</h2>
+    <p class="sub">هر تصویر پنج مرحله را پشت سر می‌گذارد. وظیفه‌ی هر مرحله روشن و جداگانه است.</p>
+    <ol class="steps">
+      <li><h3>تحلیل تصویر</h3><p>روشنایی، کنتراست، وضوح و رنگ‌زدگی اندازه‌گیری می‌شود.</p></li>
+      <li><h3>اصلاح کلاسیک</h3><p>فقط اصلاح‌هایی اعمال می‌شود که تصویر واقعاً به آن‌ها نیاز دارد.</p></li>
+      <li><h3>حذف پس‌زمینه</h3><p>مدل U²-Net محصول را جدا می‌کند و زمینه سفید می‌شود.</p></li>
+      <li><h3>سنجش کیفیت</h3><p>امتیاز BRISQUE و NIQE روی خروجی محاسبه می‌شود.</p></li>
+      <li><h3>تصمیم</h3><p>تصویر خوب خودکار پذیرفته می‌شود و بقیه به صف بازبینی می‌روند.</p></li>
+    </ol>
+  </section>
+
+  <section id="diagnose">
+    <h2>اول تشخیص می‌دهد، بعد اصلاح می‌کند</h2>
+    <p class="sub">مرحله‌ی تحلیل چهار مشکل رایج عکس‌های فروشنده‌ها را با آستانه‌های مشخص پیدا می‌کند.</p>
+    <div class="tablebox"><table>
+      <thead><tr><th>مشکل</th><th class="ltr">شرط</th><th>اصلاح</th></tr></thead>
+      <tbody>
+        <tr><td>کم‌نوری</td><td class="ltr">mean brightness &lt; 80</td><td>CLAHE روی کانال روشنایی</td></tr>
+        <tr><td>کنتراست کم</td><td class="ltr">contrast (std) &lt; 40</td><td>CLAHE روی کانال روشنایی</td></tr>
+        <tr><td>رنگ‌زدگی</td><td class="ltr">color cast &gt; 15</td><td>تعادل رنگ سفید در فضای LAB</td></tr>
+        <tr><td>تصویر محو</td><td class="ltr">Laplacian variance &lt; 100</td><td>کاهش نویز و وضوح‌دهی</td></tr>
+      </tbody>
+    </table></div>
+    <p class="sub" style="margin:18px 0 0">تصویر وقتی پذیرفته می‌شود که BRISQUE کمتر از ۴۰ و NIQE کمتر از ۵ باشد.</p>
+  </section>
+
+  <section id="run">
+    <h2>اجرا روی سیستم خودتان</h2>
+    <p class="sub">بک‌اند با Docker بالا می‌آید و رابط کاربری با Vite اجرا می‌شود.</p>
+    <div class="two">
+      <div>
+        <p>بک‌اند، Redis و Celery در یک کانتینر اجرا می‌شوند. API روی پورت ۷۸۶۰ در دسترس است.</p>
+<pre>docker compose up --build</pre>
+        <p>رابط کاربری روی پورت ۵۱۷۳ باز می‌شود.</p>
+<pre>cd frontend
+npm install
+npm run dev</pre>
+      </div>
+      <div class="tablebox"><table>
+        <thead><tr><th class="ltr">Endpoint</th><th>کاربرد</th></tr></thead>
+        <tbody>
+          <tr><td class="ltr">POST /api/upload</td><td>ارسال تصویر</td></tr>
+          <tr><td class="ltr">GET /api/status/{id}</td><td>وضعیت پردازش</td></tr>
+          <tr><td class="ltr">GET /api/result/{id}</td><td>دریافت خروجی</td></tr>
+          <tr><td class="ltr">GET /api/original/{id}</td><td>تصویر اصلی</td></tr>
+          <tr><td class="ltr">GET /api/review/queue</td><td>صف بازبینی</td></tr>
+          <tr><td class="ltr">POST /api/review/{id}</td><td>تأیید یا رد</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>ساخته‌شده با</h2>
+    <ul class="stack" style="margin-top:18px;justify-content:flex-start">
+      <li>FastAPI</li><li>Celery</li><li>Redis</li><li>OpenCV</li><li>rembg · U²-Net</li><li>pyiqa</li><li>React + Vite</li><li>Docker</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Product Enhancer · استودیوی خودکار عکس محصول</span>
+    <a href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer">github.com/Avestakh-M</a>
+  </footer>
+</div>
+
+<script>
+(function(){
+  var ba=document.getElementById('ba'), r=ba.querySelector('input');
+  function set(v){ba.style.setProperty('--p',v+'%')}
+  r.addEventListener('input',function(){stop=true;set(r.value)});
+  var stop=false;
+  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var from=94,to=50,t0=null;set(from);
+    (function step(t){
+      if(stop)return; if(!t0)t0=t;
+      var k=Math.min((t-t0)/1400,1), e=1-Math.pow(1-k,3);
+      var v=from+(to-from)*e; set(v); r.value=v;
+      if(k<1)requestAnimationFrame(step);
+    })(performance.now());
+  }
+})();
+</script>
+</body>
+</html>

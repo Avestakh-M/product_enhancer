@@ -1,0 +1,50 @@
+x-backend: &backend
+  build:
+    context: ./backend
+    args:
+      PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}
+      PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-mirrors.aliyun.com}
+  image: product-enhancer-backend:latest
+  environment:
+    REDIS_URL: redis://redis:6379/0
+    CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+  volumes:
+    - appdata:/data
+  restart: unless-stopped
+
+services:
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    <<: *backend
+    container_name: product-enhancer-api
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
+    ports:
+      - "7860:7860"
+    depends_on:
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:7860/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    <<: *backend
+    container_name: product-enhancer-worker
+    command: ["sh", "-c", "celery -A app.worker.celery_app.celery_app worker --loglevel=info --concurrency=$${CELERY_CONCURRENCY:-1}"]
+    depends_on:
+      redis:
+        condition: service_healthy
+
+volumes:
+  appdata:
