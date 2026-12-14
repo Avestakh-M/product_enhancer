@@ -1,9 +1,4 @@
 x-backend: &backend
-  build:
-    context: ./backend
-    args:
-      PIP_INDEX_URL: ${PIP_INDEX_URL:-https://mirrors.aliyun.com/pypi/simple/}
-      PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-mirrors.aliyun.com}
   image: product-enhancer-backend:latest
   environment:
     REDIS_URL: redis://redis:6379/0
@@ -25,6 +20,11 @@ services:
 
   api:
     <<: *backend
+    build:
+      context: ./backend
+      args:
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.tuna.tsinghua.edu.cn/simple}
+        PIP_TRUSTED_HOST: ${PIP_TRUSTED_HOST:-pypi.tuna.tsinghua.edu.cn}
     container_name: product-enhancer-api
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "7860"]
     ports:
