@@ -1,242 +1,131 @@
 <!doctype html>
-<html lang="fa" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Product Enhancer | استودیوی خودکار عکس محصول</title>
-<meta name="description" content="Product Enhancer: تبدیل عکس‌های معمولی محصول به تصویر استاندارد با زمینه‌ی سفید: حذف پس‌زمینه با U²-Net، اصلاح نور و رنگ و سنجش کیفیت خودکار.">
-<meta name="theme-color" content="#eef1f4">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4bff'/%3E%3Crect x='20' y='14' width='24' height='38' rx='7' fill='%23fff'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;500;800&display=swap" rel="stylesheet">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f2f4f2">
+<meta name="description" content="Product Enhancer — an intelligent product-image standardization studio combining classical image processing, U²-Net background removal and automated image quality assessment.">
+<title>Product Enhancer — AI Image Processing Studio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=IBM+Plex+Sans:wght@400;500;600&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --paper:#eef1f4; --card:#fff; --ink:#0f1a20; --muted:#55636e; --line:#d3dae0;
-  --accent:#1f4bff; --accent-ink:#fff; --code:#0f1a20; --code-ink:#e6edf3;
-  --font:'Vazirmatn',Tahoma,system-ui,sans-serif;
-  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-}
-@media (prefers-color-scheme:dark){
-  :root{--paper:#0e151a; --card:#16212a; --ink:#eaf0f5; --muted:#9aa9b5; --line:#263642;
-    --accent:#6f8cff; --accent-ink:#0b1220; --code:#070c10; --code-ink:#dbe5ee}
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth;scroll-padding-top:24px}
-body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--font);font-weight:300;line-height:1.9;font-size:17px}
-a{color:inherit}
-:focus-visible{outline:3px solid var(--accent);outline-offset:3px;border-radius:6px}
-.wrap{width:min(1120px,100% - 40px);margin-inline:auto}
-header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:22px 0}
-.brand{display:flex;align-items:center;gap:12px;font-weight:800;text-decoration:none;direction:ltr}
-.brand i{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center}
-.brand i b{width:12px;height:20px;border-radius:4px;background:var(--accent-ink);display:block}
-nav.links{display:flex;gap:26px;font-size:15px;font-weight:500}
-nav.links a{text-decoration:none;color:var(--muted)}
-nav.links a:hover{color:var(--ink)}
-.btn{display:inline-flex;align-items:center;gap:8px;padding:12px 22px;border-radius:10px;font:500 16px/1.4 var(--font);text-decoration:none;border:1.5px solid var(--ink);color:var(--ink);transition:background .15s,color .15s}
-.btn:hover{background:var(--ink);color:var(--paper)}
-.btn.main{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
-.btn.main:hover{filter:brightness(1.1);background:var(--accent);color:var(--accent-ink)}
-
-/* hero */
-.hero{display:grid;grid-template-columns:1fr 1.05fr;gap:56px;align-items:center;padding:56px 0 88px}
-h1{font-weight:800;font-size:clamp(38px,5.4vw,66px);line-height:1.3;margin:0 0 22px;letter-spacing:-.01em}
-.lead{max-width:30em;color:var(--muted);font-size:18px;margin:0 0 30px}
-.actions{display:flex;flex-wrap:wrap;gap:12px}
-.fine{margin:22px 0 0;font-size:14px;color:var(--muted)}
-
-/* before / after */
-.ba{position:relative;direction:ltr;aspect-ratio:5/6;max-height:600px;width:100%;border-radius:18px;overflow:hidden;border:1px solid var(--line);background:#222;--p:50%;box-shadow:0 24px 60px -30px rgba(15,26,32,.45);touch-action:pan-y}
-.ba svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.ba .after{clip-path:inset(0 0 0 var(--p))}
-.ba .bar{position:absolute;top:0;bottom:0;left:var(--p);width:2px;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.25);transform:translateX(-1px);pointer-events:none}
-.ba .knob{position:absolute;top:50%;left:var(--p);width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:#fff;color:#0f1a20;display:grid;place-items:center;font:700 15px var(--font);box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none;letter-spacing:2px}
-.ba input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize}
-.ba:has(input:focus-visible){outline:3px solid var(--accent);outline-offset:3px}
-.chip{position:absolute;top:14px;padding:3px 12px;border-radius:99px;font:500 13px/1.7 var(--font);pointer-events:none}
-.chip.b{left:14px;background:rgba(0,0,0,.6);color:#fff}
-.chip.a{right:14px;background:#fff;color:#0f1a20}
-
-/* sections */
-section{padding:72px 0;border-top:1px solid var(--line)}
-h2{font-weight:800;font-size:clamp(26px,3.4vw,38px);line-height:1.5;margin:0 0 10px}
-.sub{color:var(--muted);max-width:36em;margin:0 0 36px}
-ol.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:16px;background:var(--card);overflow:hidden}
-ol.steps li{padding:24px 20px;border-inline-start:1px solid var(--line);counter-increment:s;font-size:15px}
-ol.steps li:first-child{border-inline-start:0}
-ol.steps li:before{content:counter(s,persian);display:block;font-weight:800;font-size:30px;line-height:1.2;color:var(--accent);margin-bottom:8px}
-ol.steps h3{margin:0 0 6px;font-size:17px;font-weight:800}
-ol.steps p{margin:0;color:var(--muted)}
-ol.steps{counter-reset:s}
-
-.tablebox{overflow-x:auto;border:1px solid var(--line);border-radius:16px;background:var(--card)}
-table{width:100%;border-collapse:collapse;font-size:16px}
-th,td{padding:14px 20px;text-align:start;border-bottom:1px solid var(--line);white-space:nowrap}
-th{font-weight:800;font-size:14px;color:var(--muted);background:transparent}
-tr:last-child td{border-bottom:0}
-td.ltr,th.ltr{direction:ltr;text-align:left;font-family:var(--mono);font-size:14px}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:28px}
-pre{direction:ltr;text-align:left;margin:0 0 18px;padding:20px 22px;border-radius:14px;background:var(--code);color:var(--code-ink);font:14px/1.9 var(--mono);overflow-x:auto}
-.two p{margin:0 0 12px;color:var(--muted)}
-.stack{display:flex;flex-wrap:wrap;gap:10px;margin:0;padding:0;list-style:none;direction:ltr;justify-content:flex-end}
-.stack li{padding:6px 16px;border:1px solid var(--line);border-radius:99px;background:var(--card);font:500 14px/1.8 var(--font)}
-footer{border-top:1px solid var(--line);padding:30px 0 44px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;color:var(--muted);font-size:14px}
-
-@media (max-width:900px){
-  .hero{grid-template-columns:1fr;gap:36px;padding-top:28px}
-  ol.steps{grid-template-columns:1fr 1fr}
-  ol.steps li{border-inline-start:0;border-top:1px solid var(--line)}
-  .two{grid-template-columns:1fr}
-  nav.links{display:none}
-}
-@media (max-width:520px){ol.steps{grid-template-columns:1fr} body{font-size:16px}}
+:root{--bg:#f2f4f2;--surface:#e7ebe9;--ink:#0d2230;--muted:#516670;--line:#c8d2d1;--accent:#0b6670;--ochre:#a8661a;--inv:#0d2230;--invtext:#eaf1f0;--max:1120px;--serif:Newsreader,Georgia,serif;--sans:"IBM Plex Sans",Vazirmatn,system-ui,sans-serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0b1a24;--surface:#10242f;--ink:#e6eeed;--muted:#93a8b0;--line:#25404c;--accent:#5fc3c9;--ochre:#e0a24f;--inv:#133040;--invtext:#eaf1f0}}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:90px}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px}.wrap{width:min(var(--max),calc(100% - 48px));margin:auto}
+.nav{position:sticky;top:0;z-index:5;min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{font:600 22px var(--serif);white-space:nowrap}.brand span{color:var(--accent)}.navlinks{display:flex;gap:25px;color:var(--muted);font-size:13px}.navlinks a:hover{color:var(--ink)}.navright{display:flex;gap:9px;align-items:center}.lang,.navbtn{border:1px solid var(--line);background:transparent;color:var(--ink);padding:7px 13px;border-radius:5px;cursor:pointer;font:500 13px var(--sans)}.navbtn{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.hero{padding:92px 0 84px;display:grid;grid-template-columns:1.08fr .92fr;gap:54px;align-items:center}.eyebrow{display:flex;align-items:center;gap:10px;color:var(--accent);font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase}.dot{width:8px;height:8px;background:var(--accent);border-radius:50%}h1{font:500 clamp(43px,6vw,72px)/1.05 var(--serif);letter-spacing:-.03em;margin:24px 0 22px}h1 em{font-style:normal;color:var(--accent)}.lead{max-width:570px;color:var(--muted);font-size:18px;line-height:1.8}.actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 19px;border:1px solid var(--ink);border-radius:5px;font-size:13px;font-weight:600;transition:.2s}.btn.primary{background:var(--ink);color:var(--bg)}.btn:hover{border-color:var(--accent);background:var(--accent);color:white}.hero-note{margin-top:24px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);max-width:560px}
+.preview{position:relative;min-height:430px;border:1px solid var(--line);background:var(--surface);padding:22px;display:flex;align-items:center;justify-content:center;overflow:hidden}.preview:before,.preview:after{content:"";position:absolute;border:1px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:50%;width:310px;height:310px}.preview:after{width:410px;height:410px}.product-stage{position:relative;z-index:1;width:100%;height:380px;display:grid;grid-template-columns:1fr 1fr;gap:10px}.sample{position:relative;display:flex;align-items:center;justify-content:center;overflow:hidden;border:1px solid var(--line)}.sample.before{background:linear-gradient(145deg,#8b806d,#4b443b)}.sample.after{background:#fff}.bottle{position:relative;width:76px;height:190px;border-radius:18px 18px 13px 13px;background:linear-gradient(90deg,#8a5736,#e2b27e 45%,#875331);box-shadow:0 18px 25px #0003}.bottle:before{content:"";position:absolute;width:31px;height:30px;left:22px;top:-25px;border-radius:5px 5px 2px 2px;background:#aeb8bf}.bottle:after{content:"ATELIER";position:absolute;left:7px;right:7px;top:80px;padding:12px 0;text-align:center;background:#f5ead7;color:#66513a;font:600 9px var(--sans);letter-spacing:1px}.before .bottle{transform:rotate(-7deg)}.after .bottle{transform:rotate(-2deg);box-shadow:0 18px 25px #60708022}.sample-label{position:absolute;top:12px;left:12px;background:#0d2230;color:#fff;padding:4px 9px;font-size:11px;border-radius:3px}.after .sample-label{left:auto;right:12px;background:#e7ebe9;color:#0d2230}.preview-caption{position:absolute;z-index:2;bottom:10px;left:0;right:0;text-align:center;font-size:11px;color:var(--muted)}
+.section{padding:88px 0;border-top:1px solid var(--line)}.section-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:44px}.kicker{display:flex;align-items:center;gap:12px;color:var(--accent);font-size:13px;font-weight:600}.kicker:before{content:"";width:26px;height:2px;background:var(--accent)}h2{font:500 clamp(30px,4vw,46px)/1.12 var(--serif);letter-spacing:-.02em;margin:13px 0 0}.section-intro{max-width:420px;color:var(--muted);font-size:14px;margin:0}
+.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:38px}.card{border-top:2px solid var(--ink);padding-top:20px}.card .symbol{font-size:23px;color:var(--accent);margin-bottom:13px}.card h3{font:600 20px/1.3 var(--serif);margin:0 0 9px}.card p{color:var(--muted);font-size:14px;margin:0}.tags{display:flex;gap:7px;flex-wrap:wrap;margin-top:15px}.tag{border:1px solid var(--line);color:var(--muted);padding:3px 8px;border-radius:3px;font-size:11px}
+.steps{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.step{padding:22px 18px;border-inline-start:1px solid var(--line)}.step:first-child{border:0}.step .num{font:500 32px var(--serif);color:var(--accent)}.step h3{font:600 17px var(--serif);margin:8px 0}.step p{font-size:13px;color:var(--muted);margin:0}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:42px}.metric-panel{border-top:2px solid var(--ink);padding-top:20px}.metric-panel h3{font:600 21px var(--serif);margin:0 0 12px}.metric-panel p{color:var(--muted);font-size:14px;margin:0 0 16px}.threshold{display:flex;justify-content:space-between;border-bottom:1px solid var(--line);padding:10px 0;font-size:13px}.threshold strong{font-family:ui-monospace,monospace;font-weight:500;direction:ltr}
+.arch{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.arch-item{background:var(--surface);padding:18px 15px;border-top:2px solid var(--accent)}.arch-item strong{display:block;font:600 16px var(--serif);margin-bottom:5px}.arch-item span{font-size:12px;color:var(--muted)}
+.runband{background:var(--inv);color:var(--invtext);padding:48px;display:grid;grid-template-columns:1fr 1fr;gap:38px;align-items:center}.runband h2{color:var(--invtext);margin:0 0 12px}.runband p{color:#b4c6cb;font-size:14px}.code{background:#07141d;color:#dbe9e8;padding:18px 20px;border-radius:4px;font:12px/1.9 ui-monospace,monospace;direction:ltr;text-align:left;overflow:auto}.runband .btn{border-color:#eaf1f0;color:#0d2230;background:#eaf1f0;margin-top:8px}.runband .btn:hover{background:#8fd3d8;border-color:#8fd3d8}
+.slide{display:flex;justify-content:space-between;align-items:center;gap:24px;border-top:1px solid var(--line);padding:24px 0}.slide h3{font:600 21px var(--serif);margin:0 0 5px}.slide p{color:var(--muted);font-size:13px;margin:0}.slide .btn{white-space:nowrap}
+.footer{padding:30px 0 42px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:20px;border-top:1px solid var(--line)}
+.fa{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9}.fa h1,.fa h2,.fa h3,.fa .brand{font-family:Vazirmatn,Tahoma,sans-serif;letter-spacing:0}.fa h1{font-weight:700;line-height:1.5;font-size:clamp(34px,4.8vw,58px)}.fa h2{font-weight:700;line-height:1.5;font-size:clamp(25px,3.3vw,36px)}.fa .lead,.fa .card p,.fa .step p,.fa .section-intro,.fa .metric-panel p{line-height:2}.fa .navright{direction:ltr}.fa .navlinks{gap:20px}
+@media(max-width:850px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:60px 0}.preview{min-height:360px}.product-stage{height:320px}.section-head{display:block}.section-intro{margin-top:14px}.grid3{grid-template-columns:1fr;gap:28px}.steps{grid-template-columns:1fr 1fr}.step{border-top:1px solid var(--line)}.metrics,.runband{grid-template-columns:1fr}.arch{grid-template-columns:1fr 1fr}.runband{padding:32px 24px}}
+@media(max-width:560px){.wrap{width:calc(100% - 32px)}.section{padding:65px 0}.hero{padding:48px 0}.lead{font-size:16px}.preview{min-height:300px;padding:12px}.product-stage{height:270px}.bottle{transform:scale(.82)}.steps{grid-template-columns:1fr}.step{border-inline-start:0;padding:17px 4px}.arch{grid-template-columns:1fr 1fr}.slide{display:block}.slide .btn{margin-top:16px}.footer{display:block}.footer span{display:block;margin-top:6px}}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <header class="top">
-    <a class="brand" href="#top"><i><b></b></i>Product Enhancer</a>
-    <nav class="links" aria-label="بخش‌ها">
-      <a href="#pipeline">روند پردازش</a><a href="#diagnose">تشخیص مشکل</a><a href="#run">اجرا</a>
-    </nav>
-    <a class="btn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer">مشاهده در GitHub</a>
-  </header>
-
-  <main id="top">
-    <div class="hero">
-      <div>
-        <h1>عکس هر محصول، آماده‌ی ویترین</h1>
-        <p class="lead">تصویر را آپلود کنید. سامانه نور و رنگ را اصلاح می‌کند، پس‌زمینه را حذف می‌کند و خروجی را با زمینه‌ی سفید استاندارد تحویل می‌دهد.</p>
-        <div class="actions">
-          <a class="btn main" href="#run">اجرای پروژه</a>
-          <a class="btn" href="#pipeline">روند کار را ببینید</a>
-        </div>
-        <p class="fine">پردازش در پس‌زمینه انجام می‌شود و صفحه در حین کار قفل نمی‌شود.</p>
-      </div>
-
-      <div class="ba" id="ba" role="group" aria-label="مقایسه‌ی تصویر قبل و بعد">
-        <svg viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="wall" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7c705d"/><stop offset="1" stop-color="#4a4236"/></linearGradient>
-            <linearGradient id="glass0" x1="0" x2="1"><stop offset="0" stop-color="#6e4a2c"/><stop offset=".3" stop-color="#b98b5c"/><stop offset=".75" stop-color="#7d5334"/><stop offset="1" stop-color="#4f321e"/></linearGradient>
-            <radialGradient id="vig" cx=".5" cy=".45" r=".75"><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
-          </defs>
-          <rect width="400" height="480" fill="url(#wall)"/>
-          <rect y="372" width="400" height="108" fill="#3a2e22"/>
-          <path d="M0 395 H400 M0 430 H400" stroke="#2b2118" stroke-width="2"/>
-          <rect x="298" y="318" width="58" height="54" rx="6" fill="#8e3b36"/><path d="M356 332 q22 4 0 28" fill="none" stroke="#8e3b36" stroke-width="7"/>
-          <path d="M30 372 q60 40 120 6 t110 14" fill="none" stroke="#1b1b1b" stroke-width="5"/>
-          <rect x="34" y="96" width="74" height="96" fill="#5b5446" opacity=".7"/>
-          <g transform="rotate(-6 200 290)">
-            <ellipse cx="206" cy="388" rx="70" ry="12" fill="#000" opacity=".55"/>
-            <rect x="162" y="190" width="84" height="196" rx="20" fill="url(#glass0)"/>
-            <rect x="188" y="162" width="32" height="34" rx="6" fill="#8b98a6"/>
-            <rect x="170" y="262" width="68" height="54" fill="#d9ccb4"/><text x="204" y="294" font-size="11" font-weight="800" text-anchor="middle" fill="#5a4634" font-family="Tahoma,sans-serif" letter-spacing="1.5">ATELIER</text>
-          </g>
-          <rect width="400" height="480" fill="#b38a2a" opacity=".22"/>
-          <rect width="400" height="480" fill="url(#vig)"/>
-        </svg>
-        <svg class="after" viewBox="0 0 400 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <linearGradient id="glass1" x1="0" x2="1"><stop offset="0" stop-color="#a8683a"/><stop offset=".3" stop-color="#f2c590"/><stop offset=".75" stop-color="#c8905c"/><stop offset="1" stop-color="#8d5a34"/></linearGradient>
-            <radialGradient id="sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#5a6b7a" stop-opacity=".45"/><stop offset="1" stop-color="#5a6b7a" stop-opacity="0"/></radialGradient>
-          </defs>
-          <rect width="400" height="480" fill="#fff"/>
-          <ellipse cx="204" cy="388" rx="92" ry="15" fill="url(#sh)"/>
-          <g transform="rotate(-6 200 290)">
-            <rect x="162" y="190" width="84" height="196" rx="20" fill="url(#glass1)"/>
-            <rect x="188" y="162" width="32" height="34" rx="6" fill="#c9d4de"/>
-            <rect x="170" y="262" width="68" height="54" fill="#fbf4e6"/><text x="204" y="294" font-size="11" font-weight="800" text-anchor="middle" fill="#5a4634" font-family="Tahoma,sans-serif" letter-spacing="1.5">ATELIER</text>
-          </g>
-        </svg>
-        <span class="chip b">قبل</span><span class="chip a">بعد</span>
-        <div class="bar"></div><div class="knob" aria-hidden="true">&lsaquo;&rsaquo;</div>
-        <input type="range" min="0" max="100" value="50" aria-label="جابه‌جایی خط مقایسه">
-      </div>
+<header class="nav">
+  <a class="brand" href="#home"><span>◈</span> Product Enhancer</a>
+  <nav class="navlinks">
+    <a href="#overview" data-en="Overview" data-fa="معرفی">Overview</a>
+    <a href="#pipeline" data-en="Pipeline" data-fa="روند پردازش">Pipeline</a>
+    <a href="#quality" data-en="Quality" data-fa="کنترل کیفیت">Quality</a>
+    <a href="#architecture" data-en="Architecture" data-fa="معماری">Architecture</a>
+    <a href="#presentation" data-en="Presentation" data-fa="ارائه">Presentation</a>
+  </nav>
+  <div class="navright"><button class="lang" id="lang" type="button">فارسی</button><a class="navbtn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer" data-en="GitHub ↗" data-fa="گیت‌هاب ↗">GitHub ↗</a></div>
+</header>
+<main>
+<section class="hero" id="home" style="border:0">
+  <div>
+    <div class="eyebrow"><span class="dot"></span><span data-en="AI-powered image standardization" data-fa="استانداردسازی هوشمند تصاویر محصول">AI-powered image standardization</span></div>
+    <h1 data-en-html="From ordinary product photos to <em>catalog-ready</em> images." data-fa-html="از عکس معمولی محصول تا تصویر <em>استاندارد فروشگاهی</em>.">From ordinary product photos to <em>catalog-ready</em> images.</h1>
+    <p class="lead" data-en="Product Enhancer is an image-processing web application that combines classical computer vision and deep learning to prepare clean, consistent product images with a white background." data-fa="Product Enhancer یک سامانه وب پردازش تصویر است که با ترکیب بینایی ماشین کلاسیک و یادگیری عمیق، عکس‌های معمولی محصولات را به تصاویر یکدست و استاندارد با پس‌زمینه سفید تبدیل می‌کند.">Product Enhancer is an image-processing web application that combines classical computer vision and deep learning to prepare clean, consistent product images with a white background.</p>
+    <div class="actions"><a class="btn primary" href="#presentation" data-en="View presentation ↓" data-fa="مشاهده اسلاید ارائه ↓">View presentation ↓</a><a class="btn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer" data-en="Explore source code ↗" data-fa="مشاهده کد منبع ↗">Explore source code ↗</a></div>
+    <p class="hero-note" data-en="Asynchronous processing with Celery and Redis keeps the interface responsive while jobs are running." data-fa="پردازش ناهمگام با Celery و Redis باعث می‌شود رابط کاربری هنگام اجرای پردازش‌ها پاسخ‌گو باقی بماند.">Asynchronous processing with Celery and Redis keeps the interface responsive while jobs are running.</p>
+  </div>
+  <div class="preview" aria-label="Illustrative product image comparison">
+    <div class="product-stage">
+      <div class="sample before"><span class="sample-label" data-en="Original" data-fa="تصویر اولیه">Original</span><div class="bottle"></div></div>
+      <div class="sample after"><span class="sample-label" data-en="Standardized" data-fa="خروجی استاندارد">Standardized</span><div class="bottle"></div></div>
     </div>
-  </main>
+    <div class="preview-caption" data-en="Illustrative visual — not a measured model output" data-fa="نمایش شماتیک — نه خروجی اندازه‌گیری‌شده مدل">Illustrative visual — not a measured model output</div>
+  </div>
+</section>
+<section class="section" id="overview">
+  <div class="section-head"><div><div class="kicker" data-en="What it does" data-fa="قابلیت‌های سامانه">What it does</div><h2 data-en="A complete workflow for product imagery." data-fa="گردش‌کاری کامل برای آماده‌سازی تصاویر محصول.">A complete workflow for product imagery.</h2></div><p class="section-intro" data-en="The pipeline isolates the product, improves its appearance, standardizes the canvas and evaluates the resulting image before automatic acceptance or human review." data-fa="سامانه محصول را جداسازی می‌کند، ظاهر آن را بهبود می‌دهد، بوم خروجی را استاندارد می‌سازد و پیش از پذیرش خودکار یا ارجاع به بازبینی انسانی، کیفیت تصویر را ارزیابی می‌کند.">The pipeline isolates the product, improves its appearance, standardizes the canvas and evaluates the resulting image before automatic acceptance or human review.</p></div>
+  <div class="grid3">
+    <article class="card"><div class="symbol">◫</div><h3 data-en="Background removal" data-fa="حذف پس‌زمینه">Background removal</h3><p data-en="U²-Net through rembg extracts the foreground product, with a feathered mask for smoother edges." data-fa="مدل U²-Net از طریق کتابخانه rembg محصول را از پس‌زمینه جدا می‌کند و با ماسک نرم، لبه‌های طبیعی‌تری ایجاد می‌شود.">U²-Net through rembg extracts the foreground product, with a feathered mask for smoother edges.</p><div class="tags"><span class="tag">U²-Net</span><span class="tag">rembg</span></div></article>
+    <article class="card"><div class="symbol">◉</div><h3 data-en="Product-aware enhancement" data-fa="بهبود اختصاصی خود محصول">Product-aware enhancement</h3><p data-en="White balance and CLAHE are applied using product pixels rather than the background, helping avoid background-driven color shifts." data-fa="تعادل رنگ سفید و CLAHE بر اساس پیکسل‌های خود محصول اعمال می‌شوند، نه پس‌زمینه؛ بنابراین تغییر رنگ ناشی از زمینه کاهش می‌یابد.">White balance and CLAHE are applied using product pixels rather than the background, helping avoid background-driven color shifts.</p><div class="tags"><span class="tag">OpenCV</span><span class="tag">CLAHE</span></div></article>
+    <article class="card"><div class="symbol">◇</div><h3 data-en="Quality gate & human review" data-fa="دروازه کنترل کیفیت و بازبینی انسانی">Quality gate & human review</h3><p data-en="BRISQUE and NIQE scores guide automatic acceptance; images that do not meet configured thresholds enter a Redis-backed review queue." data-fa="امتیازهای BRISQUE و NIQE مبنای پذیرش خودکار هستند؛ تصاویر خارج از آستانه‌های تنظیم‌شده وارد صف بازبینی متصل به Redis می‌شوند.">BRISQUE and NIQE scores guide automatic acceptance; images that do not meet configured thresholds enter a Redis-backed review queue.</p><div class="tags"><span class="tag">BRISQUE</span><span class="tag">NIQE</span><span class="tag">Redis</span></div></article>
+  </div>
+</section>
+<section class="section" id="pipeline">
+  <div class="section-head"><div><div class="kicker" data-en="Processing pipeline" data-fa="خط لوله پردازش">Processing pipeline</div><h2 data-en="Five stages, one consistent output." data-fa="پنج مرحله برای رسیدن به خروجی یکدست.">Five stages, one consistent output.</h2></div><p class="section-intro" data-en="A modular workflow separates diagnosis, enhancement, segmentation, quality assessment and the final decision." data-fa="گردش‌کار ماژولار، تشخیص، بهبود، جداسازی، ارزیابی کیفیت و تصمیم نهایی را از یکدیگر تفکیک می‌کند.">A modular workflow separates diagnosis, enhancement, segmentation, quality assessment and the final decision.</p></div>
+  <div class="steps">
+    <div class="step"><div class="num">01</div><h3 data-en="Image profiling" data-fa="تحلیل تصویر">Image profiling</h3><p data-en="Inspect brightness, contrast, blur and color cast." data-fa="بررسی روشنایی، کنتراست، تاری و انحراف رنگ.">Inspect brightness, contrast, blur and color cast.</p></div>
+    <div class="step"><div class="num">02</div><h3 data-en="Classical correction" data-fa="اصلاح کلاسیک">Classical correction</h3><p data-en="Apply only the corrections indicated by the image profile." data-fa="اعمال اصلاحاتی که تحلیل تصویر ضروری تشخیص داده است.">Apply only the corrections indicated by the image profile.</p></div>
+    <div class="step"><div class="num">03</div><h3 data-en="Segmentation" data-fa="جداسازی محصول">Segmentation</h3><p data-en="Remove the background with U²-Net and a softened mask." data-fa="حذف پس‌زمینه با U²-Net و ماسک نرم‌شده.">Remove the background with U²-Net and a softened mask.</p></div>
+    <div class="step"><div class="num">04</div><h3 data-en="Canvas & quality" data-fa="بوم و کیفیت">Canvas & quality</h3><p data-en="Center and crop the product; calculate BRISQUE and NIQE." data-fa="برش و وسط‌چین‌کردن محصول؛ محاسبه BRISQUE و NIQE.">Center and crop the product; calculate BRISQUE and NIQE.</p></div>
+    <div class="step"><div class="num">05</div><h3 data-en="Decision" data-fa="تصمیم نهایی">Decision</h3><p data-en="Accept automatically or send the result for human review." data-fa="پذیرش خودکار یا ارسال نتیجه برای بازبینی انسانی.">Accept automatically or send the result for human review.</p></div>
+  </div>
+</section>
+<section class="section" id="quality">
+  <div class="section-head"><div><div class="kicker" data-en="Quality & safeguards" data-fa="کیفیت و ملاحظات">Quality & safeguards</div><h2 data-en="Quality is part of the pipeline." data-fa="کنترل کیفیت بخشی از خود فرایند است.">Quality is part of the pipeline.</h2></div><p class="section-intro" data-en="The project combines image-quality indicators with input validation and a human-in-the-loop fallback." data-fa="پروژه شاخص‌های کیفیت تصویر را با اعتبارسنجی ورودی و امکان بازبینی انسانی ترکیب می‌کند.">The project combines image-quality indicators with input validation and a human-in-the-loop fallback.</p></div>
+  <div class="metrics">
+    <div class="metric-panel"><h3 data-en="Automatic quality thresholds" data-fa="آستانه‌های کنترل کیفیت خودکار">Automatic quality thresholds</h3><p data-en="Configured defaults for the automatic acceptance gate. The README recommends calibrating these values on representative real-world samples." data-fa="مقادیر پیش‌فرض برای دروازه پذیرش خودکار. در مستندات پروژه توصیه شده این مقادیر با نمونه‌های واقعی و نماینده کالیبره شوند.">Configured defaults for the automatic acceptance gate. The README recommends calibrating these values on representative real-world samples.</p><div class="threshold"><span>BRISQUE maximum</span><strong>40</strong></div><div class="threshold"><span>NIQE maximum</span><strong>5</strong></div><div class="threshold"><span>Output canvas</span><strong>1000 × 1000</strong></div><div class="threshold"><span>Default file retention</span><strong>24 hours</strong></div></div>
+    <div class="metric-panel"><h3 data-en="Input & operational safeguards" data-fa="اعتبارسنجی ورودی و ایمنی عملیاتی">Input & operational safeguards</h3><p data-en="Upload controls check file size, dimensions, actual content and allowed extensions. Old files are cleaned automatically according to the configured retention period." data-fa="کنترل‌های بارگذاری، حجم و ابعاد فایل، محتوای واقعی و پسوندهای مجاز را بررسی می‌کنند. فایل‌های قدیمی نیز مطابق زمان نگهداری تنظیم‌شده به‌صورت خودکار پاک‌سازی می‌شوند.">Upload controls check file size, dimensions, actual content and allowed extensions. Old files are cleaned automatically according to the configured retention period.</p><div class="tags"><span class="tag">JPEG / PNG / WebP</span><span class="tag">Upload validation</span><span class="tag">Auto cleanup</span><span class="tag">Human review</span></div></div>
+  </div>
+</section>
+<section class="section" id="architecture">
+  <div class="section-head"><div><div class="kicker" data-en="System architecture" data-fa="معماری سامانه">System architecture</div><h2 data-en="A modular web application." data-fa="یک برنامه وب ماژولار.">A modular web application.</h2></div><p class="section-intro" data-en="The frontend, API, task queue and image-processing worker are separated to keep the interface responsive and the processing pipeline maintainable." data-fa="فرانت‌اند، API، صف وظایف و کارگر پردازش تصویر از یکدیگر جدا شده‌اند تا رابط کاربری پاسخ‌گو و خط لوله پردازش قابل نگهداری باشد.">The frontend, API, task queue and image-processing worker are separated to keep the interface responsive and the processing pipeline maintainable.</p></div>
+  <div class="arch">
+    <div class="arch-item"><strong>React + Vite</strong><span data-en="User interface" data-fa="رابط کاربری">User interface</span></div>
+    <div class="arch-item"><strong>FastAPI</strong><span data-en="Upload, status, result & review API" data-fa="API بارگذاری، وضعیت، نتیجه و بازبینی">Upload, status, result & review API</span></div>
+    <div class="arch-item"><strong>Celery + Redis</strong><span data-en="Asynchronous task queue" data-fa="صف پردازش ناهمگام">Asynchronous task queue</span></div>
+    <div class="arch-item"><strong>OpenCV · rembg · pyiqa</strong><span data-en="Image processing & quality assessment" data-fa="پردازش تصویر و ارزیابی کیفیت">Image processing & quality assessment</span></div>
+  </div>
+  <div class="tags" style="margin-top:20px"><span class="tag">Python 3.11</span><span class="tag">Docker Compose</span><span class="tag">U²-Net</span><span class="tag">BRISQUE</span><span class="tag">NIQE</span></div>
+</section>
+<section class="section" id="run">
+  <div class="runband">
+    <div><div class="kicker" style="color:#8fd3d8" data-en="Run locally" data-fa="اجرا در محیط محلی">Run locally</div><h2 data-en="Start the application." data-fa="راه‌اندازی برنامه.">Start the application.</h2><p data-en="Start Redis, the API and the Celery worker with Docker Compose. Then launch the Vite frontend separately." data-fa="ابتدا Redis، سرویس API و کارگر Celery را با Docker Compose اجرا کنید؛ سپس فرانت‌اند Vite را جداگانه راه‌اندازی کنید.">Start Redis, the API and the Celery worker with Docker Compose. Then launch the Vite frontend separately.</p><a class="btn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer" data-en="Setup instructions on GitHub ↗" data-fa="راهنمای راه‌اندازی در گیت‌هاب ↗">Setup instructions on GitHub ↗</a></div>
+    <div><div class="code">docker compose up --build
 
-  <section id="pipeline">
-    <h2>از عکس خام تا خروجی تأییدشده</h2>
-    <p class="sub">هر تصویر پنج مرحله را پشت سر می‌گذارد. وظیفه‌ی هر مرحله روشن و جداگانه است.</p>
-    <ol class="steps">
-      <li><h3>تحلیل تصویر</h3><p>روشنایی، کنتراست، وضوح و رنگ‌زدگی اندازه‌گیری می‌شود.</p></li>
-      <li><h3>اصلاح کلاسیک</h3><p>فقط اصلاح‌هایی اعمال می‌شود که تصویر واقعاً به آن‌ها نیاز دارد.</p></li>
-      <li><h3>حذف پس‌زمینه</h3><p>مدل U²-Net محصول را جدا می‌کند و زمینه سفید می‌شود.</p></li>
-      <li><h3>سنجش کیفیت</h3><p>امتیاز BRISQUE و NIQE روی خروجی محاسبه می‌شود.</p></li>
-      <li><h3>تصمیم</h3><p>تصویر خوب خودکار پذیرفته می‌شود و بقیه به صف بازبینی می‌روند.</p></li>
-    </ol>
-  </section>
-
-  <section id="diagnose">
-    <h2>اول تشخیص می‌دهد، بعد اصلاح می‌کند</h2>
-    <p class="sub">مرحله‌ی تحلیل چهار مشکل رایج عکس‌های فروشنده‌ها را با آستانه‌های مشخص پیدا می‌کند.</p>
-    <div class="tablebox"><table>
-      <thead><tr><th>مشکل</th><th class="ltr">شرط</th><th>اصلاح</th></tr></thead>
-      <tbody>
-        <tr><td>کم‌نوری</td><td class="ltr">mean brightness &lt; 80</td><td>CLAHE روی کانال روشنایی</td></tr>
-        <tr><td>کنتراست کم</td><td class="ltr">contrast (std) &lt; 40</td><td>CLAHE روی کانال روشنایی</td></tr>
-        <tr><td>رنگ‌زدگی</td><td class="ltr">color cast &gt; 15</td><td>تعادل رنگ سفید در فضای LAB</td></tr>
-        <tr><td>تصویر محو</td><td class="ltr">Laplacian variance &lt; 100</td><td>کاهش نویز و وضوح‌دهی</td></tr>
-      </tbody>
-    </table></div>
-    <p class="sub" style="margin:18px 0 0">تصویر وقتی پذیرفته می‌شود که BRISQUE کمتر از ۴۰ و NIQE کمتر از ۵ باشد.</p>
-  </section>
-
-  <section id="run">
-    <h2>اجرا روی سیستم خودتان</h2>
-    <p class="sub">بک‌اند با Docker بالا می‌آید و رابط کاربری با Vite اجرا می‌شود.</p>
-    <div class="two">
-      <div>
-        <p>بک‌اند، Redis و Celery در یک کانتینر اجرا می‌شوند. API روی پورت ۷۸۶۰ در دسترس است.</p>
-<pre>docker compose up --build</pre>
-        <p>رابط کاربری روی پورت ۵۱۷۳ باز می‌شود.</p>
-<pre>cd frontend
+cd frontend
 npm install
-npm run dev</pre>
-      </div>
-      <div class="tablebox"><table>
-        <thead><tr><th class="ltr">Endpoint</th><th>کاربرد</th></tr></thead>
-        <tbody>
-          <tr><td class="ltr">POST /api/upload</td><td>ارسال تصویر</td></tr>
-          <tr><td class="ltr">GET /api/status/{id}</td><td>وضعیت پردازش</td></tr>
-          <tr><td class="ltr">GET /api/result/{id}</td><td>دریافت خروجی</td></tr>
-          <tr><td class="ltr">GET /api/original/{id}</td><td>تصویر اصلی</td></tr>
-          <tr><td class="ltr">GET /api/review/queue</td><td>صف بازبینی</td></tr>
-          <tr><td class="ltr">POST /api/review/{id}</td><td>تأیید یا رد</td></tr>
-        </tbody>
-      </table></div>
-    </div>
-  </section>
-
-  <section>
-    <h2>ساخته‌شده با</h2>
-    <ul class="stack" style="margin-top:18px;justify-content:flex-start">
-      <li>FastAPI</li><li>Celery</li><li>Redis</li><li>OpenCV</li><li>rembg · U²-Net</li><li>pyiqa</li><li>React + Vite</li><li>Docker</li>
-    </ul>
-  </section>
-
-  <footer>
-    <span>Product Enhancer · استودیوی خودکار عکس محصول</span>
-    <a href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer">github.com/Avestakh-M</a>
-  </footer>
+npm run dev</div><p data-en="Backend API: port 7860 · Frontend development server: port 5173" data-fa="پورت API بک‌اند: ۷۸۶۰ · سرور توسعه فرانت‌اند: ۵۱۷۳">Backend API: port 7860 · Frontend development server: port 5173</p></div>
+  </div>
+</section>
+<section class="section" id="presentation">
+  <div class="section-head"><div><div class="kicker" data-en="Project presentation" data-fa="ارائه پروژه">Project presentation</div><h2 data-en="Explore the presentation." data-fa="اسلایدهای ارائه پروژه.">Explore the presentation.</h2></div><p class="section-intro" data-en="The project presentation is available as a PDF stored in this repository." data-fa="فایل ارائه پروژه به‌صورت PDF در همین مخزن گیت‌هاب قرار دارد.">The project presentation is available as a PDF stored in this repository.</p></div>
+  <div class="slide"><div><h3 data-en="Image Processing Presentation" data-fa="ارائه پردازش تصویر">Image Processing Presentation</h3><p data-en="PDF · Repository file · Opens in a new tab" data-fa="فایل PDF · موجود در مخزن پروژه · بازشدن در زبانه جدید">PDF · Repository file · Opens in a new tab</p></div><a class="btn primary" href="./Image%20Processing_Presentation.pdf" target="_blank" rel="noopener" data-en="Open presentation ↗" data-fa="مشاهده فایل ارائه ↗">Open presentation ↗</a></div>
+  <div class="actions"><a class="btn" href="./Image%20Processing_Presentation.pdf" download data-en="Download PDF ↓" data-fa="دانلود فایل PDF ↓">Download PDF ↓</a></div>
+</section>
+</main>
+<footer class="footer"><span>Product Enhancer · AI-powered product image standardization</span><span><a href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noreferrer">Avestakh-M / product_enhancer ↗</a></span></footer>
 </div>
-
 <script>
 (function(){
-  var ba=document.getElementById('ba'), r=ba.querySelector('input');
-  function set(v){ba.style.setProperty('--p',v+'%')}
-  r.addEventListener('input',function(){stop=true;set(r.value)});
-  var stop=false;
-  if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
-    var from=94,to=50,t0=null;set(from);
-    (function step(t){
-      if(stop)return; if(!t0)t0=t;
-      var k=Math.min((t-t0)/1400,1), e=1-Math.pow(1-k,3);
-      var v=from+(to-from)*e; set(v); r.value=v;
-      if(k<1)requestAnimationFrame(step);
-    })(performance.now());
-  }
+ const root=document.documentElement, button=document.getElementById('lang');
+ let lang='en';
+ function setLanguage(next){
+  lang=next;root.lang=lang;root.dir=lang==='fa'?'rtl':'ltr';document.body.classList.toggle('fa',lang==='fa');
+  document.querySelectorAll('[data-en][data-fa]').forEach(el=>{el.textContent=el.getAttribute('data-'+lang)});
+  document.querySelectorAll('[data-en-html][data-fa-html]').forEach(el=>{el.innerHTML=el.getAttribute('data-'+lang+'-html')});
+  button.textContent=lang==='en'?'فارسی':'English';
+  document.title=lang==='en'?'Product Enhancer — AI Image Processing Studio':'Product Enhancer — استودیوی هوشمند پردازش تصویر محصول';
+ }
+ button.addEventListener('click',()=>setLanguage(lang==='en'?'fa':'en'));
+ setLanguage('en');
 })();
 </script>
 </body>
