@@ -36,10 +36,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--sans);-w
 .fa{font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9}.fa h1,.fa h2,.fa h3,.fa .brand{font-family:Vazirmatn,Tahoma,sans-serif;letter-spacing:0}.fa h1{font-weight:700;line-height:1.5;font-size:clamp(32px,4.4vw,52px)}.fa h2{font-weight:700;line-height:1.5;font-size:clamp(25px,3.3vw,36px)}.fa .lead,.fa .card p,.fa .step p,.fa .section-intro,.fa .panel p{line-height:2}.fa .navright{direction:ltr}.fa .navlinks{gap:20px}
 h1,h2{text-wrap:balance}.lead,.section-intro,.card p,.panel p{text-wrap:pretty}
 .fa{font-size:17px}.fa .brand{font-family:var(--serif)}.fa .navlinks,.fa .btn,.fa .lang,.fa .navbtn,.fa .kicker,.fa .eyebrow{font-size:14px}.fa .lead{font-size:19px}.fa .card p,.fa .panel p,.fa .section-intro{font-size:15px}.fa .card h3,.fa .step h3,.fa .panel h3,.fa .slide h3{font-size:19px}.fa .step p,.fa .tag,.fa .hero-note,.fa .caption,.fa .threshold,.fa .arch-item span,.fa .slide p,.fa .footer{font-size:13px}.fa .num{font-family:Vazirmatn,sans-serif;font-weight:600}
-button.btn{font-family:inherit;background:transparent;color:var(--ink);cursor:pointer}button.btn.primary{background:var(--ink);color:var(--bg)}button.btn:hover{color:#fff}
+button.btn{font-family:inherit;background:transparent;color:var(--ink);cursor:pointer}button.btn.primary{background:var(--ink);color:var(--bg)}button.btn:hover{background:var(--accent);border-color:var(--accent);color:#fff}.btns{display:flex;gap:10px;flex-wrap:wrap}.slide:last-child{border-bottom:1px solid var(--line)}
 dialog{border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:14px;border-radius:8px;width:min(960px,94vw)}dialog::backdrop{background:#000b}dialog video{display:block;width:100%;max-height:72vh;background:#000;border-radius:4px}.vbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:10px}.vnote{font-size:13px;color:var(--muted);margin:10px 0 0}.vnote a{color:var(--accent);text-decoration:underline}
 @media(max-width:850px){.navlinks{display:none}.hero{grid-template-columns:1fr;padding:56px 0}.section-head{display:block}.section-intro{margin-top:14px}.grid3{grid-template-columns:1fr;gap:28px}.steps{grid-template-columns:1fr 1fr}.step{border-top:1px solid var(--line)}.metrics,.runband{grid-template-columns:1fr}.arch{grid-template-columns:1fr 1fr}.runband{padding:32px 24px}}
-@media(max-width:560px){.wrap{width:calc(100% - 32px)}.section{padding:64px 0}.lead{font-size:16px}.preview{padding:10px}.steps{grid-template-columns:1fr}.step{border-inline-start:0;padding:17px 4px}.slide{display:block}.slide .btn{margin-top:16px}.footer{display:block}.footer span{display:block;margin-top:6px}}
+@media(max-width:560px){.wrap{width:calc(100% - 32px)}.section{padding:64px 0}.lead{font-size:16px}.preview{padding:10px}.steps{grid-template-columns:1fr}.step{border-inline-start:0;padding:17px 4px}.slide{display:block}.slide .btns{margin-top:16px}.footer{display:block}.footer span{display:block;margin-top:6px}}
 </style>
 </head>
 <body>
@@ -62,7 +62,7 @@ dialog{border:1px solid var(--line);background:var(--bg);color:var(--ink);paddin
     <div class="eyebrow"><span class="dot"></span><span data-en="AI-powered image standardization" data-fa="استانداردسازی هوشمند تصاویر محصول">AI-powered image standardization</span></div>
     <h1 data-en-html="From ordinary product photos to <em>catalog-ready</em> images." data-fa-html="از عکس معمولی محصول تا تصویر <em>استاندارد فروشگاهی</em>.">From ordinary product photos to <em>catalog-ready</em> images.</h1>
     <p class="lead" data-en="Product Enhancer is an image-processing web application that combines classical computer vision and deep learning to prepare clean, consistent product images with a white background." data-fa="Product Enhancer یک سامانه وب پردازش تصویر است که با ترکیب بینایی ماشین کلاسیک و یادگیری عمیق، عکس‌های معمولی محصولات را به تصاویر یکدست و استاندارد با پس‌زمینه سفید تبدیل می‌کند.">Product Enhancer is an image-processing web application that combines classical computer vision and deep learning to prepare clean, consistent product images with a white background.</p>
-    <div class="actions"><a class="btn primary" href="#presentation" data-en="View presentation ↓" data-fa="مشاهده اسلاید ارائه ↓">View presentation ↓</a><a class="btn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noopener noreferrer" data-en="Explore source code ↗" data-fa="مشاهده کد منبع ↗">Explore source code ↗</a><button class="btn js-video" type="button" data-en="▶ Watch code video" data-fa="▶ پخش ویدیوی کد">▶ Watch code video</button></div>
+    <div class="actions"><button class="btn primary js-video" type="button" data-video="pres" data-en="▶ Watch presentation" data-fa="▶ پخش ویدیوی ارائه">▶ Watch presentation</button><button class="btn js-video" type="button" data-video="code" data-en="▶ Code walkthrough" data-fa="▶ توضیح کد">▶ Code walkthrough</button><a class="btn" href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noopener noreferrer" data-en="Explore source code ↗" data-fa="مشاهده کد منبع ↗">Explore source code ↗</a></div>
     <p class="hero-note" data-en="Asynchronous processing with Celery and Redis keeps the interface responsive while jobs are running." data-fa="پردازش ناهمگام با Celery و Redis باعث می‌شود رابط کاربری هنگام اجرای پردازش‌ها پاسخ‌گو باقی بماند.">Asynchronous processing with Celery and Redis keeps the interface responsive while jobs are running.</p>
   </div>
   <div class="preview" role="group" aria-label="Before and after comparison">
@@ -125,17 +125,17 @@ npm run dev</div><p data-en="Backend API: port 7860 · Frontend development serv
   </div>
 </section>
 <section class="section" id="presentation">
-  <div class="section-head"><div><div class="kicker" data-en="Project presentation" data-fa="ارائه پروژه">Project presentation</div><h2 data-en="Explore the presentation." data-fa="اسلایدهای ارائه پروژه.">Explore the presentation.</h2></div><p class="section-intro" data-en="The project presentation is available as a PDF stored in this repository." data-fa="فایل ارائه پروژه به‌صورت PDF در همین مخزن گیت‌هاب قرار دارد.">The project presentation is available as a PDF stored in this repository.</p></div>
-  <div class="slide"><div><h3 data-en="Image Processing Presentation" data-fa="ارائه پردازش تصویر">Image Processing Presentation</h3><p data-en="PDF · Repository file · Opens in a new tab" data-fa="فایل PDF · موجود در مخزن پروژه · بازشدن در زبانه جدید">PDF · Repository file · Opens in a new tab</p></div><a class="btn primary" href="./Image%20Processing_Presentation.pdf" target="_blank" rel="noopener" data-en="Open presentation ↗" data-fa="مشاهده فایل ارائه ↗">Open presentation ↗</a></div>
-  <div class="slide"><div><h3 data-en="Code walkthrough video" data-fa="ویدیوی توضیح کد">Code walkthrough video</h3><p data-en="MP4 · Repository file · Plays in a window" data-fa="فایل MP4 · موجود در مخزن پروژه · پخش در پنجره">MP4 · Repository file · Plays in a window</p></div><button class="btn primary js-video" type="button" data-en="▶ Play video" data-fa="▶ پخش ویدیو">▶ Play video</button></div>
-  <div class="actions"><a class="btn" href="./Image%20Processing_Presentation.pdf" download data-en="Download PDF ↓" data-fa="دانلود فایل PDF ↓">Download PDF ↓</a></div>
+  <div class="section-head"><div><div class="kicker" data-en="Project presentation" data-fa="ارائه پروژه">Project presentation</div><h2 data-en="Slides and videos." data-fa="اسلایدها و ویدیوها.">Slides and videos.</h2></div><p class="section-intro" data-en="Watch the presentation and code walkthrough videos, or open the slides as a PDF. All files are stored in this repository." data-fa="ویدیوی ارائه و ویدیوی توضیح کد را تماشا کنید یا اسلایدها را به‌صورت PDF باز کنید. همهٔ فایل‌ها در همین مخزن قرار دارند.">Watch the presentation and code walkthrough videos, or open the slides as a PDF. All files are stored in this repository.</p></div>
+  <div class="slide"><div><h3 data-en="Presentation video" data-fa="ویدیوی ارائه اسلایدها">Presentation video</h3><p data-en="MP4 · Slides walkthrough · Plays in a window" data-fa="فایل MP4 · توضیح اسلایدها · پخش در پنجره">MP4 · Slides walkthrough · Plays in a window</p></div><div class="btns"><button class="btn primary js-video" type="button" data-video="pres" data-en="▶ Play video" data-fa="▶ پخش ویدیو">▶ Play video</button></div></div>
+  <div class="slide"><div><h3 data-en="Code walkthrough video" data-fa="ویدیوی توضیح کد">Code walkthrough video</h3><p data-en="MP4 · Source code explained · Plays in a window" data-fa="فایل MP4 · شرح کد برنامه · پخش در پنجره">MP4 · Source code explained · Plays in a window</p></div><div class="btns"><button class="btn primary js-video" type="button" data-video="code" data-en="▶ Play video" data-fa="▶ پخش ویدیو">▶ Play video</button></div></div>
+  <div class="slide"><div><h3 data-en="Presentation slides (PDF)" data-fa="اسلایدهای ارائه (PDF)">Presentation slides (PDF)</h3><p data-en="PDF · Repository file · Opens in a new tab" data-fa="فایل PDF · موجود در مخزن پروژه · بازشدن در زبانه جدید">PDF · Repository file · Opens in a new tab</p></div><div class="btns"><a class="btn" href="./Image%20Processing_Presentation.pdf" target="_blank" rel="noopener" data-en="Open ↗" data-fa="مشاهده ↗">Open ↗</a><a class="btn" href="./Image%20Processing_Presentation.pdf" download data-en="Download ↓" data-fa="دانلود ↓">Download ↓</a></div></div>
 </section>
 </main>
-<dialog id="vd" aria-label="Code walkthrough video">
-  <div class="vbar"><strong data-en="Code walkthrough" data-fa="ویدیوی توضیح کد">Code walkthrough</strong><button class="lang" id="vc" type="button" data-en="Close ✕" data-fa="بستن ✕">Close ✕</button></div>
-  <video id="vid" controls playsinline preload="none" src="Image%20Processing_Code.mp4"></video>
+<dialog id="vd" aria-label="Video">
+  <div class="vbar"><strong id="vt"></strong><button class="lang" id="vc" type="button" data-en="Close ✕" data-fa="بستن ✕">Close ✕</button></div>
+  <video id="vid" controls playsinline preload="none"></video>
   <p class="vnote" id="verr" hidden data-en="The video could not be loaded. Check that the file is in the same folder as index.html." data-fa="بارگذاری ویدیو انجام نشد. مطمئن شوید فایل کنار index.html قرار دارد.">The video could not be loaded. Check that the file is in the same folder as index.html.</p>
-  <p class="vnote"><a href="./Image%20Processing_Code.mp4" download data-en="Download MP4 ↓" data-fa="دانلود MP4 ↓">Download MP4 ↓</a></p>
+  <p class="vnote"><a id="vdl" href="#" download data-en="Download MP4 ↓" data-fa="دانلود MP4 ↓">Download MP4 ↓</a></p>
 </dialog>
 <footer class="footer"><span>Product Enhancer · AI-powered product image standardization</span><span><a href="https://github.com/Avestakh-M/product_enhancer" target="_blank" rel="noopener noreferrer">Avestakh-M / product_enhancer ↗</a></span></footer>
 </div>
@@ -175,8 +175,13 @@ npm run dev</div><p data-en="Backend API: port 7860 · Frontend development serv
  btn.addEventListener('click',()=>setLanguage(lang==='en'?'fa':'en'));
  let saved='en';try{saved=localStorage.getItem('pe-lang')||'en'}catch(e){}
  setLanguage(saved==='fa'?'fa':'en');
- const vd=document.getElementById('vd'),vid=document.getElementById('vid'),verr=document.getElementById('verr');
- document.querySelectorAll('.js-video').forEach(b=>b.addEventListener('click',()=>{verr.hidden=true;vd.showModal();vid.play().catch(()=>{})}));
+ const vd=document.getElementById('vd'),vid=document.getElementById('vid'),verr=document.getElementById('verr'),vt=document.getElementById('vt'),vdl=document.getElementById('vdl');
+ const V={pres:{src:'Image%20Processing_Presentation.mp4',en:'Presentation video',fa:'ویدیوی ارائه'},code:{src:'Image%20Processing_Code.mp4',en:'Code walkthrough',fa:'ویدیوی توضیح کد'}};
+ document.querySelectorAll('.js-video').forEach(b=>b.addEventListener('click',()=>{
+  const v=V[b.dataset.video];verr.hidden=true;vt.textContent=v[lang];vd.setAttribute('aria-label',v[lang]);vdl.href='./'+v.src;
+  if(vid.getAttribute('src')!==v.src){vid.src=v.src}
+  vd.showModal();vid.play().catch(()=>{});
+ }));
  document.getElementById('vc').addEventListener('click',()=>vd.close());
  vd.addEventListener('click',e=>{if(e.target===vd)vd.close()});
  vd.addEventListener('close',()=>vid.pause());
