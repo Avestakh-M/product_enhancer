@@ -1,10 +1,10 @@
 import logging
-
 import cv2
 import numpy as np
 
 from app.config import settings
 from app.errors import InvalidImageError
+from app.pipeline.review_store import enqueue_for_review
 
 from app.pipeline.segmentation import refine_mask, segment_product
 from app.pipeline.profiler import profile_image
@@ -12,7 +12,6 @@ from app.pipeline.classical import run_classical
 from app.pipeline.canvas import compose_on_canvas
 from app.pipeline.qa import compute_qa
 
-from app.pipeline.review_store import enqueue_for_review
 
 logger = logging.getLogger(__name__)
 
